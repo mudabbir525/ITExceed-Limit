@@ -402,7 +402,7 @@ const Contact = () => {
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-gray-100">Address</p>
                         <p className="text-xs sm:text-sm text-gray-400">
-                          16 Devalls Close<br />
+                          Devalls Close<br />
                           London, England, E6 5PL
                         </p>
                       </div>
@@ -421,7 +421,7 @@ const Contact = () => {
                       <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400 mt-1 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-gray-100">Email</p>
-                        <p className="text-xs sm:text-sm text-gray-400">r.chhabra@itexceed.com</p>
+                        {/* <p className="text-xs sm:text-sm text-gray-400">r.chhabra@itexceed.com</p> */}
                         <p className="text-xs sm:text-sm text-gray-400">info@itexceed.com</p>
                       </div>
                     </div>
@@ -430,7 +430,7 @@ const Contact = () => {
                       <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400 mt-1 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-gray-100">Business Hours</p>
-                        <p className="text-xs sm:text-sm text-gray-400">Monday - Friday: 9AM - 6PM</p>
+                        <p className="text-xs sm:text-sm text-gray-400">Monday - Sunday: 9AM - 6PM</p>
                         <p className="text-xs sm:text-sm text-gray-400">24/7 Emergency Support Available</p>
                       </div>
                     </div>
