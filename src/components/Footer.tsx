@@ -96,7 +96,7 @@ const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-start space-x-3 text-sm text-gray-400">
                 <MapPin className="h-5 w-5 mt-0.5 flex-shrink-0" />
-                <span>16 Devalls Close, London, England, E6 5PL</span>
+                <span>Devalls Close, London, England, E6 5PL</span>
               </li>
               <li className="flex items-center space-x-3 text-sm text-gray-400">
                 <Phone className="h-5 w-5 flex-shrink-0" />

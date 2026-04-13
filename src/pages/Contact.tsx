@@ -304,11 +304,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Mail, Phone, MapPin, Clock, MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
+import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -317,12 +320,15 @@ const Contact = () => {
     message: "",
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // WhatsApp number (without + or spaces)
+  // WhatsApp number
   const WHATSAPP_NUMBER = "447908848685";
 
-  const handleWhatsAppSubmit = (e: React.FormEvent) => {
+  // EmailJS Configuration - REPLACE THESE WITH YOUR ACTUAL KEYS
+  const EMAILJS_SERVICE_ID = "service_rizvk3x";     // Get from EmailJS → Email Services
+  const EMAILJS_TEMPLATE_ID = "template_itexceed";   // Get from EmailJS → Email Templates  
+  const EMAILJS_PUBLIC_KEY = "XXpdpsK3x5MLB5tJL";     // Get from EmailJS → Account → API Keys
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Form validation
@@ -337,31 +343,51 @@ const Contact = () => {
 
     setIsSubmitting(true);
 
-    // Create WhatsApp message with form data
-    const whatsappMessage = `*New Contact Form Submission - ITExceed*%0A%0A*Name:* ${formData.name}%0A*Email:* ${formData.email}%0A*Company:* ${formData.company || "Not provided"}%0A*Phone:* ${formData.phone || "Not provided"}%0A*Message:* ${formData.message}%0A%0A*Submitted from:* ITExceed Website`;
+    try {
+      // Template parameters to send to EmailJS
+      const templateParams = {
+        from_name: formData.name,
+        from_email: formData.email,
+        company: formData.company || "Not provided",
+        phone: formData.phone || "Not provided",
+        message: formData.message,
+        to_email: "ritexceed@gmail.com", // Where to send the email
+      };
 
-    // Create WhatsApp URL
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
-    
-    // Open WhatsApp in new tab
-    window.open(whatsappUrl, '_blank');
+      // Send email using EmailJS
+      const response = await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        templateParams,
+        EMAILJS_PUBLIC_KEY
+      );
 
-    // Show success toast
-    toast({
-      title: "Redirecting to WhatsApp!",
-      description: "Please send the message to complete your inquiry.",
-    });
+      if (response.status === 200) {
+        toast({
+          title: "Message Sent! ✓",
+          description: "We'll get back to you within 24 hours.",
+          variant: "default",
+        });
 
-    // Reset form
-    setFormData({
-      name: "",
-      email: "",
-      company: "",
-      phone: "",
-      message: "",
-    });
-
-    setIsSubmitting(false);
+        // Reset form after successful submission
+        setFormData({
+          name: "",
+          email: "",
+          company: "",
+          phone: "",
+          message: "",
+        });
+      }
+    } catch (error) {
+      console.error("Email send error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again or contact us directly.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleEmergencyCall = () => {
@@ -412,8 +438,7 @@ const Contact = () => {
                       <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400 mt-1 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-gray-100">Phone</p>
-                        <p className="text-xs sm:text-sm text-gray-400">+44 7908 848685</p>
-                        {/* <p className="text-xs sm:text-sm text-gray-400">+44 20 8765 4321</p> */}
+                        <p className="text-xs sm:text-sm text-gray-400">+44 7908 848685</p>
                       </div>
                     </div>
 
@@ -421,7 +446,6 @@ const Contact = () => {
                       <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400 mt-1 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-gray-100">Email</p>
-                        {/* <p className="text-xs sm:text-sm text-gray-400">r.chhabra@itexceed.com</p> */}
                         <p className="text-xs sm:text-sm text-gray-400">info@itexceed.com</p>
                       </div>
                     </div>
@@ -479,11 +503,11 @@ const Contact = () => {
                   <CardHeader className="pb-4">
                     <CardTitle className="text-lg sm:text-xl">Send Us a Message</CardTitle>
                     <CardDescription className="text-xs sm:text-sm">
-                      Fill out the form below and click send - it will open WhatsApp with your details
+                      Fill out the form below and we'll get back to you shortly
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <form onSubmit={handleWhatsAppSubmit} className="space-y-4 sm:space-y-6">
+                    <form ref={formRef} onSubmit={handleEmailSubmit} className="space-y-4 sm:space-y-6">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div className="space-y-2">
                           <label htmlFor="name" className="text-xs sm:text-sm font-medium">
@@ -496,6 +520,7 @@ const Contact = () => {
                             placeholder="John Doe"
                             required
                             className="text-sm"
+                            disabled={isSubmitting}
                           />
                         </div>
 
@@ -511,6 +536,7 @@ const Contact = () => {
                             placeholder="john@company.com"
                             required
                             className="text-sm"
+                            disabled={isSubmitting}
                           />
                         </div>
                       </div>
@@ -526,6 +552,7 @@ const Contact = () => {
                             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                             placeholder="Acme Inc."
                             className="text-sm"
+                            disabled={isSubmitting}
                           />
                         </div>
 
@@ -540,6 +567,7 @@ const Contact = () => {
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                             placeholder="+44 20 1234 5678"
                             className="text-sm"
+                            disabled={isSubmitting}
                           />
                         </div>
                       </div>
@@ -556,17 +584,27 @@ const Contact = () => {
                           rows={4}
                           required
                           className="text-sm resize-vertical min-h-[120px]"
+                          disabled={isSubmitting}
                         />
                       </div>
 
                       <Button 
                         type="submit" 
                         size="lg" 
-                        className="w-full text-sm sm:text-base bg-green-600 hover:bg-green-700"
+                        className="w-full text-sm sm:text-base bg-blue-600 hover:bg-blue-700"
                         disabled={isSubmitting}
                       >
-                        <MessageCircle className="w-4 h-4 mr-2" />
-                        {isSubmitting ? "Processing..." : "Send via WhatsApp"}
+                        {isSubmitting ? (
+                          <>
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            <Mail className="w-4 h-4 mr-2" />
+                            Send Message
+                          </>
+                        )}
                       </Button>
                     </form>
                   </CardContent>
