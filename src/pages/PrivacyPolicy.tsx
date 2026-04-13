@@ -240,8 +240,8 @@ const PrivacyPolicy = () => {
               If you have any questions or concerns about this Privacy Policy or our data practices, please contact us.
             </p>
             <div className="space-y-2 text-white text-sm sm:text-base">
-              <p>Email: <a href="mailto:support@itexceed.com" className="hover:text-blue-200">support@itexceed.com</a></p>
-              <p>Phone: <a href="tel:+1234567890" className="hover:text-blue-200">+1 (234) 567-890</a></p>
+              <p>Email: <a href="mailto:info@itexceed.com" className="hover:text-blue-200">info@itexceed.com</a></p>
+              <p>Phone: <a href="tel:+44 7908 848685" className="hover:text-blue-200">+44 7908 848685</a></p>
             </div>
             <div className="mt-6 sm:mt-8">
               <Link
